@@ -34,3 +34,9 @@ export const CloseIcon = ({ size }: P) => (
 export const ResetIcon = ({ size }: P) => (
   <svg {...base(size)}><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /></svg>
 )
+export const RotateIcon = ({ size }: P) => (
+  <svg {...base(size)}><rect x="2.5" y="9.5" width="11" height="11" rx="2.5" /><path d="M10.5 3.5H13a7 7 0 0 1 7 7v2" /><path d="m17 10.5 3 3 3-3" /></svg>
+)
+export const LearnIcon = ({ size }: P) => (
+  <svg {...base(size)}><path d="M9 18h6M10 21.5h4" /><path d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.6.5 1 1.3 1 2.2h5.6c0-.9.4-1.7 1-2.2A6.5 6.5 0 0 0 12 2.5Z" /></svg>
+)

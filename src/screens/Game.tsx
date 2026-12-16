@@ -15,7 +15,12 @@ import { BulbIcon, WandIcon, BroomIcon } from '../components/ToolIcons'
 import { UndoIcon, PencilIcon, ResetIcon, CloseIcon } from '../components/Icons'
 import { PowerDriver, PowerHeader, ComboPill, StageBar, GhostBar, Burst, TimeSlam, Breathe, powerStyle, stageClass } from '../power/PowerHud'
 import { powerPhase } from '../power/state'
-import { spin, swapPulse } from '../power/spin'
+import { spin, swapPulse, resetSpin } from '../power/spin'
+import { lessonFor, moveInfo } from '../engine/teach'
+import { lesson, frameIx, openLesson, closeLesson, countHint, useAutoplay, asSeen } from '../state/teach'
+import { StepDots } from '../components/StepDots'
+import { openMoves } from './Moves'
+import { RotateIcon } from '../components/Icons'
 import { shortDay } from '../stats/archive'
 import '../power/power.css'
 
@@ -34,6 +39,11 @@ export function GameScreen() {
   useEffect(() => {
     if (!g && !win.value) go('home')
   }, [g])
+  // a turned board is for this puzzle only; Power Hour drives its own spins
+  const puzzleId = g?.puzzle.id
+  useEffect(() => {
+    if (g && g.mode !== 'power') resetSpin()
+  }, [puzzleId])
   if (!g) return null
   const s = progress.value.session
   const hint = activeHint.value
@@ -59,6 +69,18 @@ export function GameScreen() {
   const onHint = () => {
     showHint()
     if (!activeHint.value) say('No simple step found. Try Reveal')
+    else countHint(activeHint.value.kind)
+  }
+
+  const onWhy = () => {
+    const h = activeHint.value
+    if (h) openLesson(lessonFor(g.puzzle, g.marks, h))
+  }
+
+  // a quarter turn each tap, always clockwise (the angle keeps counting so the turn never unwinds)
+  const onRotate = () => {
+    feedback('tap')
+    spin.value = { deg: spin.value.deg + 90, mirror: false, pulse: { kind: 'cw', t: Date.now() } }
   }
 
   const onTidy = () => {
@@ -81,7 +103,8 @@ export function GameScreen() {
       {isPower && <PowerDriver />}
       {isPower ? <PowerHeader /> : <Header onBack={() => go('home')} onSettings={() => go('settings')} />}
       <Tracker right={isPower ? <ComboPill /> : undefined} />
-      {!isPower && <Rules />}
+      {/* the rules strip steps aside while a lesson plays, so the board keeps its size */}
+      {!isPower && !(hint && lesson.value) && <Rules />}
       {isPower && <GhostBar />}
       {isPower ? <StageBar /> : (
       <div class="game-sub">
@@ -103,6 +126,11 @@ export function GameScreen() {
         <span class={`diff-chip ${g.puzzle.difficulty}`}>{g.puzzle.difficulty}</span>
         <span class="sub-right">
           <Timer />
+          {!g.done && (
+            <button class="restart-btn" onClick={onRotate} aria-label="Turn the board a quarter">
+              <RotateIcon size={18} />
+            </button>
+          )}
           {!g.done && (
             <button class="restart-btn" onClick={onRestart} aria-label="Restart this puzzle">
               <ResetIcon size={18} />
@@ -126,16 +154,26 @@ export function GameScreen() {
             </div>
           </div>
         ) : (
-          <Board />
+          <div class="spin-outer" style={{ transform: `rotate(${sp.deg}deg)` }}>
+            <div key={sp.pulse?.t ?? 0} class={`spin-inner${sp.pulse ? ` pulse-${sp.pulse.kind}` : ''}`}>
+              <Board />
+            </div>
+          </div>
         )}
         {isPower && <Burst />}
       </div>
 
-      <div class={`controls${hint ? ' has-hint' : ''}`}>
-        {hint ? (
+      <div class={`controls${hint ? ' has-hint' : ''}${hint && lesson.value ? ' has-lesson' : ''}`}>
+        {hint && lesson.value ? (
+          <LessonPanel onDo={applyHint} />
+        ) : hint ? (
           <div class="hint-bubble fade-in" role="status">
-            <p>{hint.text}</p>
+            <p>
+              <span class="move-chip">{moveInfo(hint.kind).name}</span>
+              {asSeen(hint.text)}
+            </p>
             <div class="hint-actions">
+              <button class="btn small ghost-btn" onClick={onWhy}>Why?</button>
               <button class="btn small" onClick={applyHint}>Do it for me</button>
               <button class="round-btn small" onClick={() => (activeHint.value = null)} aria-label="Close hint">
                 <CloseIcon size={20} />
@@ -190,6 +228,31 @@ export function GameScreen() {
       {!isPower && win.value && <WinOverlay />}
       {isPower && phase === 'time' && <TimeSlam />}
       {isPower && phase === 'breathe' && <Breathe />}
+    </div>
+  )
+}
+
+/** The "Why?" walkthrough: plays the hint's lesson on the board, one frame at a time. */
+function LessonPanel({ onDo }: { onDo: () => void }) {
+  const l = lesson.value!
+  const ix = frameIx.value
+  const play = useAutoplay(l.frames, ix, (i) => (frameIx.value = i))
+  const atEnd = ix >= l.frames.length - 1
+  return (
+    <div class="hint-bubble lesson-panel fade-in" role="status">
+      <div class="lesson-top">
+        <span class="move-chip">{l.name}</span>
+        <button class="link-btn lesson-more" onClick={() => openMoves('game', l.kind)}>All moves</button>
+        <button class="round-btn small" onClick={closeLesson} aria-label="Back to the hint">
+          <CloseIcon size={18} />
+        </button>
+      </div>
+      <p key={ix} class="lesson-say fade-in" aria-live="polite">{asSeen(l.frames[ix].say)}</p>
+      {atEnd && <p class="lesson-tip"><b>Spot it:</b> {asSeen(l.tip)}</p>}
+      <div class="hint-actions">
+        <StepDots count={l.frames.length} ix={ix} playing={play.playing} onStep={play.step} onReplay={play.replay} />
+        <button class="btn small" onClick={onDo}>Do it for me</button>
+      </div>
     </div>
   )
 }

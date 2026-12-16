@@ -11,23 +11,8 @@ import { Piece } from './Piece'
 import { assignColours } from '../engine/colours'
 import { unspinPoint } from '../power/spin'
 import { boardMode, gamePalette, powerPiece } from '../power/palette'
-
-const X_PATH = 'M4.7 4.7l14.6 14.6M19.3 4.7 4.7 19.3'
-
-/** White X; `wrong` = red X with a dark outline (readable on orange/coral); `draft` = pencil/preview. */
-const XMark = ({ wrong = false, draft = false }: { wrong?: boolean; draft?: boolean }) => (
-  <svg class={`xmark${draft ? ' draft' : ''}${wrong ? ' wrong' : ''}`} viewBox="0 0 24 24" aria-hidden="true">
-    {wrong && <path d={X_PATH} stroke="#5C1D2A" stroke-width={6.2} stroke-linecap="round" fill="none" />}
-    <path
-      class="x-main"
-      d={X_PATH}
-      stroke={wrong ? '#FF4F4F' : '#fff'}
-      stroke-width={draft ? 3 : 3.85}
-      stroke-linecap="round"
-      fill="none"
-    />
-  </svg>
-)
+import { XMark, frameCell, frameView } from './marks'
+import { currentFrame, previousFrame } from '../state/teach'
 
 /** a finger rolling this far (px) is still a tap, not a drag */
 const DRAG_SLOP = 8
@@ -56,6 +41,9 @@ export function Board() {
   // lets the game note which colour each piece showed when it was found (for colour records)
   colourHooks.colourAt = (cell) => palette[colourOf[regions[cell]]]
   const hint = activeHint.value
+  // an open "Why?" lesson paints its frame instead of the plain hint highlight
+  const fr = currentFrame.value
+  const view = fr ? frameView(n, regions, fr, previousFrame.value) : null
   const focus = new Set(hint?.focus ?? [])
   const clearCells = new Set(hint?.apply.clear ?? [])
   const previewX = new Set(hint?.apply.cross ?? [])
@@ -186,11 +174,16 @@ export function Board() {
     const reg = regions[i]
     const cls = ['cell']
     if (settings.value.patterns) cls.push(`pat-${reg % 6}`)
-    // resolved hint cells stop glowing
-    const glowing = focus.has(i) && (clearCells.has(i) ? m === M_X : m === M_EMPTY)
-    if (glowing) cls.push('focus')
-    else if (hint && i === hint.source) cls.push('source')
-    else if (unitCells.size && !unitCells.has(i) && !focus.has(i)) cls.push('dim')
+    const art = () => <Piece art={powerPiece(g.mode === 'power' ? boardMode.value : null, pieceArt.value)} />
+    const lessonBits = view ? frameCell(view, i, m, art) : null
+    if (lessonBits) cls.push(...lessonBits.cls)
+    else {
+      // resolved hint cells stop glowing
+      const glowing = focus.has(i) && (clearCells.has(i) ? m === M_X : m === M_EMPTY)
+      if (glowing) cls.push('focus')
+      else if (hint && i === hint.source) cls.push('source')
+      else if (unitCells.size && !unitCells.has(i) && !focus.has(i)) cls.push('dim')
+    }
     if (m === M_PIECE && g.hintCells.includes(i)) cls.push('gold')
     if (fresh && ev.cell === i) cls.push(ev.type === 'wrong' ? 'shake' : 'pop')
     if (pressed === i) cls.push('press')
@@ -210,7 +203,8 @@ export function Board() {
             <Piece art={powerPiece(g.mode === 'power' ? boardMode.value : null, pieceArt.value)} />
           </span>
         )}
-        {m === M_EMPTY && d !== 1 && previewX.has(i) && <XMark draft />}
+        {!view && m === M_EMPTY && d !== 1 && previewX.has(i) && <XMark draft />}
+        {lessonBits?.extra}
       </div>,
     )
   }

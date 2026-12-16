@@ -58,7 +58,7 @@ export function OnboardingScreen() {
             <li><b>A break = 5 puzzles</b>, warm-up to a tricky one. About 10 minutes.</li>
             <li><b>Then it rests for an hour</b>, so it stays a break and doesn't turn into a scroll.</li>
             <li><b>Three dailies</b> every day: Calm, Wild and a wildcard (Giant, Mini, Stripes…). Same ones all day.</li>
-            <li><b>Every hint is free.</b> Mistakes cost a heart, but you can always finish.</li>
+            <li><b>Every hint is free.</b> Tap <b>Why?</b> on one to watch the move play out on the board. Mistakes cost a heart, but you can always finish.</li>
             <li><b>The theme changes</b> with the calendar, birthdays included.</li>
           </ul>
           <button class="btn" onClick={finish}>

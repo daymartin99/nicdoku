@@ -6,7 +6,13 @@ import type { Puzzle } from './types'
 /** Player marks: 0 empty, 1 X, 2 piece, 3 wrong (orange X – a known non-piece) */
 export const M_EMPTY = 0, M_X = 1, M_PIECE = 2, M_WRONG = 3
 
+/** Which move a hint teaches: one of the solver's rules, or a stray X over a real piece. */
+export type HintKind = Step['kind'] | 'wrongX'
+
 export type Hint = {
+  kind: HintKind
+  /** the solver step behind it (absent for a stray X): what the "Why?" lesson replays */
+  step?: Step
   text: string
   /** cells to glow */
   focus: number[]
@@ -81,6 +87,7 @@ export function computeHint(p: Puzzle, marks: ArrayLike<number>): Hint | null {
     const i = r * n + solution[r]
     if (marks[i] === M_X) {
       return {
+        kind: 'wrongX',
         text: "One of your X's is covering a spot that needs a piece. Let's clear it.",
         focus: [i],
         units: [],
@@ -98,6 +105,8 @@ export function computeHint(p: Puzzle, marks: ArrayLike<number>): Hint | null {
     if (step.cell !== undefined && !focus.includes(step.cell)) focus.push(step.cell)
   }
   return {
+    kind: step.kind,
+    step,
     text: describeStep(step, n),
     focus,
     units,
