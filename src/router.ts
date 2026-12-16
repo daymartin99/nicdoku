@@ -12,6 +12,7 @@ export type Route =
   | 'power-intro'
   | 'power-done'
   | 'archive'
+  | 'moves'
 
 export const route = signal<Route>('home')
 

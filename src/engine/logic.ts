@@ -69,7 +69,7 @@ const hasPiece = (s: ArrayLike<number>, cells: number[]) => cells.some((i) => s[
 const unknownsOf = (s: ArrayLike<number>, cells: number[]) => cells.filter((i) => s[i] === UNKNOWN)
 
 /** Cells a piece at i rules out (same row/col/region + touching). */
-function attackSet(b: Board, i: number): Set<number> {
+export function attackSet(b: Board, i: number): Set<number> {
   const n = b.n
   const set = new Set<number>()
   for (const j of b.rows[(i / n) | 0]) set.add(j)
@@ -271,6 +271,46 @@ function leadsToContradiction(b: Board, s0: ArrayLike<number>, cell: number, bud
     for (const i of step.eliminate) s[i] = CROSS
   }
   return isContradiction(b, s)
+}
+
+/** Why a state is broken, for teaching: the unit left empty or doubled up, or two touching pieces. */
+export function brokenUnit(b: Board, s: ArrayLike<number>): { unit?: UnitRef; touching?: [number, number] } | null {
+  for (const u of allUnits(b)) {
+    const cells = unitCells(b, u)
+    let pieces = 0, open = 0
+    for (const i of cells) {
+      if (s[i] === PIECE) pieces++
+      else if (s[i] === UNKNOWN) open++
+    }
+    if (pieces > 1 || (pieces === 0 && open === 0)) return { unit: u }
+  }
+  for (let i = 0; i < b.n * b.n; i++) {
+    if (s[i] !== PIECE) continue
+    for (const j of b.nb[i]) if (s[j] === PIECE) return { touching: [i, j] }
+  }
+  return null
+}
+
+/**
+ * Replays the "what if a piece went here?" chain that ruleContradiction found, so a lesson can show it:
+ * the pieces it forces, the cells it crosses, and what breaks at the end.
+ */
+export function contradictionTrail(b: Board, s0: ArrayLike<number>, cell: number, budget = 60) {
+  const s = Uint8Array.from(s0)
+  s[cell] = PIECE
+  const pieces: number[] = []
+  const crosses: number[] = []
+  for (let it = 0; it < budget && !isContradiction(b, s); it++) {
+    let step: Step | null = null
+    for (const r of SIMPLE_RULES) {
+      step = r(b, s)
+      if (step) break
+    }
+    if (!step) break
+    for (const i of step.place) { s[i] = PIECE; pieces.push(i) }
+    for (const i of step.eliminate) { s[i] = CROSS; crosses.push(i) }
+  }
+  return { pieces, crosses, broken: brokenUnit(b, s) }
 }
 
 function ruleContradiction(b: Board, s: ArrayLike<number>): Step | null {

@@ -1,5 +1,6 @@
 import { signal, effect } from '@preact/signals'
 import { lsGet, lsSet, localDay } from '../db'
+import type { HintKind } from '../engine/hints'
 import { COOLDOWN_MIN, SICK_COOLDOWN_MIN, SESSION_SIZE, sizeForLevel, GENERATOR_VERSION } from '../config'
 import type { Difficulty } from '../engine/types'
 import { native } from '../native/bridge'
@@ -55,6 +56,8 @@ export type Progress = {
   /** archive replays started on archiveDay */
   archiveDay?: string | null
   archiveUsed?: number
+  /** hints asked for, per move (the Moves page shows which ones she leans on) */
+  moves?: Partial<Record<HintKind, number>>
 }
 
 const fresh = (): Progress => ({

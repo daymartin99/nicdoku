@@ -1,0 +1,15 @@
+.moves { gap: 12px; }
+.moves-intro { margin: 0 4px; font-size: 16px; line-height: 1.4; color: var(--ink); }
+.move-card { padding: 0; overflow: hidden; }
+.move-head { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 16px; text-align: left; color: var(--ink-strong); }
+.move-num { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--card-soft); color: var(--ink); font-weight: 700; font-size: 15px; }
+.move-card.open .move-num { background: var(--gold); color: #3d2a00; }
+.move-name { font-size: 18px; font-weight: 700; }
+.move-badge { font-size: 12px; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.move-count { margin-left: auto; font-size: 14px; color: var(--ink-soft); font-weight: 600; }
+.move-body { display: flex; flex-direction: column; gap: 10px; padding: 0 16px 16px; }
+.move-rule { margin: 0; font-size: 15.5px; line-height: 1.4; color: var(--ink); }
+.lesson-board { width: min(100%, 300px); align-self: center; padding: 6px; border-radius: 16px; }
+.move-say { margin: 0; min-height: 2.8em; font-size: 16.5px; line-height: 1.35; color: var(--ink-strong); text-align: center; font-weight: 600; }
+.move-body .step-dots { align-self: center; }
+.move-tip { margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--card-soft); font-size: 14.5px; line-height: 1.4; color: var(--ink); }

@@ -12,7 +12,8 @@ import { headline, streak, formatTime } from '../stats/metrics'
 import { JUST_ONE_MORE, SESSION_SIZE } from '../config'
 import { Piece } from '../components/Piece'
 import { InstallHint } from '../components/InstallHint'
-import { ChartIcon, CalendarIcon, GearIcon } from '../components/Icons'
+import { ChartIcon, CalendarIcon, GearIcon, LearnIcon } from '../components/Icons'
+import { openMoves } from './Moves'
 import { powerDoneToday, power, runMinutes } from '../power/state'
 import { sickToday, setSickToday, restingToday, powerWaiting, powerMinutesLeft } from '../state/progress'
 import { MoodTap } from '../components/MoodTap'
@@ -366,6 +367,9 @@ export function HomeScreen() {
       <div class="home-nav">
         <button class="nav-btn" onClick={() => go('stats')}>
           <ChartIcon /> Stats
+        </button>
+        <button class="nav-btn" onClick={() => openMoves('home')}>
+          <LearnIcon /> Moves
         </button>
         <button class="nav-btn" onClick={() => go('themes')}>
           <CalendarIcon /> Themes

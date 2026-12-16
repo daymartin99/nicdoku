@@ -337,3 +337,47 @@ test('past dailies: replay yesterday, race the day, never counted; month card an
   await expect(page.getByRole('button', { name: 'Share as a picture' })).toBeVisible()
   await expect(page.locator('.ps-card', { hasText: 'Comebacks' })).toContainText('Came back 1 time after 3+ days away')
 })
+
+test('Why? walks through the hint on the board, and the board turns a quarter', async ({ page }) => {
+  await skipOnboarding(page, 40)
+  await page.getByRole('button', { name: /Start a break/ }).click()
+  await page.getByRole('button', { name: 'Skip' }).click()
+  await expect(page.locator('.board')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Explain the next step' }).click()
+  await expect(page.locator('.hint-bubble .move-chip')).toBeVisible()
+  await page.getByRole('button', { name: 'Why?' }).click()
+  await expect(page.locator('.lesson-panel')).toBeVisible()
+  // step to the end by hand: the tip shows on the last frame
+  for (let k = 0; k < 8 && (await page.getByRole('button', { name: 'Next step' }).count()); k++) {
+    await page.getByRole('button', { name: 'Next step' }).click()
+  }
+  await expect(page.locator('.lesson-tip')).toBeVisible()
+  await page.getByRole('button', { name: 'Do it for me' }).click()
+  await expect(page.locator('.lesson-panel')).toHaveCount(0)
+  const moves = await page.evaluate(() => JSON.parse(localStorage.getItem('nd:progress')!).moves)
+  expect(Object.values(moves as Record<string, number>).reduce((a, b) => a + b, 0)).toBe(1)
+
+  // a quarter turn clockwise: the cell drawn top-left is the bottom-left one, and a tap lands there
+  await page.getByRole('button', { name: 'Turn the board a quarter' }).click()
+  await page.waitForTimeout(800)
+  const g = await current(page)
+  const n = g.puzzle.n
+  const board = (await page.locator('.board').boundingBox())!
+  const step = board.width / n
+  const target = (n - 1) * n
+  const before = await page.locator('.board .cell').nth(target).locator('.xmark').count()
+  await page.mouse.click(board.x + step / 2, board.y + step / 2)
+  await expect(page.locator('.board .cell').nth(target).locator('.xmark')).toHaveCount(before ? 0 : 1)
+})
+
+test('the Moves page plays a worked example for every move', async ({ page }) => {
+  await skipOnboarding(page)
+  await page.getByRole('button', { name: 'Moves' }).click()
+  await expect(page.getByRole('heading', { name: 'The moves' })).toBeVisible()
+  for (const name of ['Clear around', 'Last spot', 'Squeezed into a line', 'Locked group', 'Would block', 'What if?', 'Stray X']) {
+    await page.getByRole('button', { name: new RegExp(name.replace('?', '\\?')) }).click()
+    await expect(page.locator('.lesson-board .cell')).toHaveCount(36)
+    await expect(page.locator('.move-say')).not.toBeEmpty()
+  }
+})

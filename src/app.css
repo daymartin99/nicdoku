@@ -95,7 +95,7 @@
 
 /* one fixed-height slot under the board: the tool row, or the hint in its place */
 .controls { height: 96px; flex: none; position: relative; }
-.controls.has-hint { height: auto; min-height: 96px; max-height: 150px; display: flex; flex-direction: column; }
+.controls.has-hint { height: auto; min-height: 96px; max-height: 172px; display: flex; flex-direction: column; }
 .tools { display: flex; justify-content: space-between; align-items: flex-start; padding: 0 4px; height: 100%; }
 .tool-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 60px; color: var(--ink); }
 .tool { width: 60px; height: 60px; border-radius: 50%; background: var(--card); box-shadow: var(--shadow-lg); display: grid; place-items: center; transition: transform 0.12s, box-shadow 0.2s, background 0.2s; }
@@ -248,3 +248,44 @@
 @media (max-height: 600px) {
   .rules { display: none; }
 }
+
+/* ---------- "Why?" lessons (16 Dec 2026) ---------- */
+.controls.has-lesson { max-height: 230px; }
+.move-chip { display: inline-block; margin-right: 6px; padding: 1px 9px; border-radius: 999px; background: var(--gold); color: #3d2a00; font-size: 13px; font-weight: 700; letter-spacing: 0.01em; vertical-align: 1px; white-space: nowrap; }
+.btn.ghost-btn { background: var(--card); color: var(--ink-strong); box-shadow: inset 0 0 0 2px var(--gold), 0 3px 0 rgba(0, 0, 0, 0.08); padding: 0 16px; }
+.hint-actions .btn.small { flex: none; }
+.hint-actions .btn.small:last-of-type { margin-left: auto; }
+.lesson-panel { gap: 4px; }
+.lesson-top { display: flex; align-items: center; gap: 8px; flex: none; }
+.lesson-top .move-chip { margin: 0; }
+.lesson-top .round-btn.small { width: 34px; height: 34px; margin-left: 4px; }
+.lesson-top .round-btn.small svg { width: 18px; height: 18px; }
+.lesson-panel .lesson-more { margin-left: auto; font-size: 14px; font-weight: 600; color: var(--ink-soft); padding: 6px 4px; text-decoration: underline; text-underline-offset: 3px; }
+.hint-bubble p.lesson-say { font-size: 16.5px; min-height: 2.6em; }
+.hint-bubble p.lesson-tip { font-size: 14px; color: var(--ink); }
+.lesson-panel .hint-actions .btn.small { margin-left: 0; }
+
+.step-dots { display: flex; align-items: center; gap: 2px; }
+.step-btn { width: 36px; height: 40px; font-size: 28px; line-height: 1; font-weight: 700; color: var(--ink); border-radius: 12px; }
+.step-btn:disabled { color: var(--ink-soft); opacity: 0.4; }
+.step-btn:active { transform: scale(0.9); }
+.dots { display: flex; gap: 2px; }
+.dot { width: 20px; height: 32px; display: grid; place-items: center; }
+.dot::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--ink-soft); opacity: 0.35; transition: transform 0.2s, opacity 0.2s; }
+.dot.done::before { opacity: 0.7; }
+.dot.now::before { background: var(--gold); opacity: 1; transform: scale(1.35); }
+.dot.now.playing::before { animation: pulse 1s ease-in-out infinite; }
+
+/* what a lesson frame paints on the board */
+.cell.teach-glow { animation: tglow 1.3s ease-in-out infinite; z-index: 1; }
+.cell.dim { transition: opacity 0.35s, filter 0.35s; }
+.xmark.ghost { width: 72%; height: 72%; opacity: 0.85; animation: xin 0.26s cubic-bezier(.2,.9,.3,1.15) var(--d, 0ms) both; }
+.xmark.ghost .x-main { stroke: #ffd447; stroke-dasharray: 2.4 3; }
+.xmark.ghost { filter: drop-shadow(0 0 1.5px rgba(60, 40, 0, 0.7)); }
+.ghost-piece { width: 82%; height: 82%; display: grid; opacity: 0.7; outline: 2px dashed rgba(255,255,255,.9); outline-offset: -3px; border-radius: inherit; animation: pop 0.35s cubic-bezier(.3,1.7,.5,1) both; }
+.ghost-piece .piece { width: 100%; height: 100%; animation: none; }
+@keyframes tglow { 0%, 100% { box-shadow: inset 0 0 0 3px #fff, 0 0 0 0 rgba(92,61,51,0); } 50% { box-shadow: inset 0 0 0 3px #fff, 0 0 0 3.5px rgba(92,61,51,.85); } }
+
+/* a hand-turned board (non-Power) shares Power's spin wrapper */
+.game-screen:not(.power) .spin-outer { transition-duration: 0.6s; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1.2); }
+.game-screen:not(.power) .pulse-cw { animation-duration: 0.6s; }

@@ -15,6 +15,7 @@ import { OnboardingScreen } from './screens/Onboarding'
 import { PowerIntroScreen } from './power/PowerIntro'
 import { PowerDoneScreen } from './power/PowerDone'
 import { ArchiveScreen } from './screens/Archive'
+import { MovesScreen } from './screens/Moves'
 import { power, resumePower } from './power/state'
 import { UpdateToast } from './components/UpdateToast'
 import { lsGet, lsSet } from './db'
@@ -85,6 +86,7 @@ export function App() {
       {r === 'power-intro' && <PowerIntroScreen />}
       {r === 'power-done' && <PowerDoneScreen />}
       {r === 'archive' && <ArchiveScreen />}
+      {r === 'moves' && <MovesScreen />}
       <UpdateToast />
     </Guard>
   )
