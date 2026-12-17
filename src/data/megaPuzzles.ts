@@ -11,10 +11,6 @@ export function decodeMega(code: string, n: number): { regions: number[]; soluti
   return { regions: digits.slice(0, n * n), solution: digits.slice(n * n), grade: Number(grade) }
 }
 
-export function encodeMega(regions: number[], solution: number[], grade: number): string {
-  return [...regions, ...solution].map((v) => v.toString(36)).join('') + ':' + grade
-}
-
 export function megaPuzzle(index: number, id: string, n: number): Puzzle {
   const { regions, solution, grade } = decodeMega(MEGA[((index % MEGA.length) + MEGA.length) % MEGA.length], n)
   return { id, n, regions, solution, grade, difficulty: DIFFICULTY_BY_GRADE[grade] }
