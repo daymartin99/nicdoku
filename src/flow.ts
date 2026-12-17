@@ -88,6 +88,7 @@ export function nextPuzzle() {
 }
 
 function fetchDaily(plan: DailyPlan) {
+  if (plan.kind === 'mega') return import('./data/megaPuzzles').then((m) => m.megaPuzzle(plan.mega ?? 0, plan.seed, plan.n))
   return requestPuzzle(plan.n, plan.seed, plan.difficulty, { style: plan.style, maxAttempts: plan.maxAttempts })
 }
 

@@ -4,9 +4,10 @@
 import type { Difficulty } from './engine/types'
 import type { PuzzleStyle } from './engine/generate'
 import { GENERATOR_VERSION } from './config'
+import { cyrb128 } from './engine/rng'
 
 export type DailySlot = 'calm' | 'wild' | 'special'
-export type DailyKind = 'calm' | 'wild' | 'giant' | 'mini' | 'stripes' | 'classic'
+export type DailyKind = 'calm' | 'wild' | 'giant' | 'mini' | 'stripes' | 'classic' | 'mega'
 
 export type DailyPlan = {
   day: string
@@ -17,6 +18,8 @@ export type DailyPlan = {
   style: PuzzleStyle
   seed: string
   maxAttempts?: number
+  /** Mega only: which pre-made puzzle (wraps round the shipped list). */
+  mega?: number
 }
 
 export const DAILY_SLOTS: DailySlot[] = ['calm', 'wild', 'special']
@@ -31,6 +34,7 @@ export const KIND_INFO: Record<DailyKind, { title: string; blurb: string; icon: 
   mini: { title: 'Mini', blurb: 'A quick one', icon: '🐭' },
   stripes: { title: 'Stripes', blurb: 'Colours run in lines', icon: '🦓' },
   classic: { title: 'Classic', blurb: 'The original daily', icon: '★' },
+  mega: { title: 'Mega', blurb: 'The big one', icon: '🐋' },
 }
 
 /** The original single daily: size and difficulty through the week (Mon easy → Sun big). */
@@ -67,6 +71,41 @@ const SPECIAL_WEEK: { kind: DailyKind; n: number; difficulty: Difficulty; style:
   { kind: 'giant', n: 12, difficulty: 'hard', style: 'classic' }, // Sat
 ]
 
+/**
+ * Mega: a 16x16 Wildcard on one random day a week (David, 17 Dec 2026: "the 16x16 Mega on a
+ * random day"). Too slow to build on a phone (80–120 s each on the laptop), so the puzzles are
+ * made ahead by scripts/mega and shipped in src/data/mega.ts. Weeks run Monday to Sunday; the
+ * day is fixed by the week's date, so every phone and the archive agree on it.
+ */
+export const MEGA_FROM = '2026-12-18'
+export const MEGA_N = 16
+
+function mondayOf(day: string): string {
+  return shiftDay(day, -((dow(day) + 6) % 7))
+}
+
+function shiftDay(day: string, k: number): string {
+  const d = new Date(day + 'T12:00:00')
+  d.setDate(d.getDate() + k)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** The Mega day of the week that holds `day` (it may fall before MEGA_FROM in the first week). */
+export function megaDayOfWeek(day: string): string {
+  const monday = mondayOf(day)
+  return shiftDay(monday, cyrb128(`nicdoku:mega:week:${monday}`)[0] % 7)
+}
+
+export function isMegaDay(day: string): boolean {
+  return day >= MEGA_FROM && megaDayOfWeek(day) === day
+}
+
+/** Weeks since the first Mega week: the next pre-made puzzle each week. */
+export function megaIndex(day: string): number {
+  const ms = new Date(mondayOf(day) + 'T12:00:00').getTime() - new Date(mondayOf(MEGA_FROM) + 'T12:00:00').getTime()
+  return Math.round(ms / (7 * 86400_000))
+}
+
 export function dailyPlan(day: string, slot: DailySlot): DailyPlan {
   const d = dow(day)
   const weekend = d === 0 || d === 5 || d === 6
@@ -78,6 +117,9 @@ export function dailyPlan(day: string, slot: DailySlot): DailyPlan {
       day, slot, kind: 'wild', n: weekend ? 10 : 9, difficulty: weekend ? 'expert' : 'hard', style: 'wild',
       seed: seedFor(day, slot), maxAttempts: 150,
     }
+  }
+  if (isMegaDay(day)) {
+    return { day, slot, kind: 'mega', n: MEGA_N, difficulty: 'expert', style: 'classic', seed: `${seedFor(day, slot)}:mega`, mega: megaIndex(day) }
   }
   const w = day < TRIO_FROM ? SPECIAL_WEEK[3] : SPECIAL_WEEK[d]
   if (w.kind === 'classic') return { day, slot, kind: 'classic', ...classicSpec(day), style: 'classic', seed: classicSeed(day) }
