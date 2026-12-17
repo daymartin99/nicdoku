@@ -11,6 +11,39 @@ export const spin = signal<{ deg: number; mirror: boolean; pulse: { kind: SpinKi
 /** When the last Wild colour swap landed (drives a short glitch on the board). */
 export const swapPulse = signal(0)
 
+/**
+ * Pieces ride a board turn, then roll back the right way up with a little rock once the board
+ * has settled (David, 17 Dec 2026: "they roll with the change and animate themselves back right
+ * … with a little rocking motion"). `--upright` is the inverse of the board's
+ * `rotate(deg) scaleX(m)`; `--ride` is how far the last turn carried them, which the roll
+ * animation starts from. A turn remounts the board (spin-inner is keyed on the pulse), so the
+ * animation plays once per turn; `rolling` is only on for a moment so a piece placed later
+ * just appears upright.
+ */
+export function upright(s: { deg: number; mirror: boolean }, ride: number, rolling: boolean): {
+  style: Record<string, string>
+  rolling: boolean
+} {
+  return {
+    style: { '--upright': `scaleX(${s.mirror ? -1 : 1}) rotate(${-s.deg}deg)`, '--ride': `${ride}deg` },
+    rolling: rolling && ride % 360 !== 0,
+  }
+}
+
+/** Degrees the board turned at the latest pulse, remembered between renders. */
+export function rideTracker() {
+  let t = 0, deg = 0, ride = 0
+  return (s: { deg: number; pulse: { t: number } | null }) => {
+    const pt = s.pulse?.t ?? 0
+    if (pt !== t) {
+      ride = pt ? s.deg - deg : 0
+      t = pt
+    }
+    deg = s.deg
+    return ride
+  }
+}
+
 export function resetSpin() {
   spin.value = { deg: 0, mirror: false, pulse: null }
 }

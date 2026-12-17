@@ -369,6 +369,18 @@ test('Why? walks through the hint on the board, and the board turns a quarter', 
   const before = await page.locator('.board .cell').nth(target).locator('.xmark').count()
   await page.mouse.click(board.x + step / 2, board.y + step / 2)
   await expect(page.locator('.board .cell').nth(target).locator('.xmark')).toHaveCount(before ? 0 : 1)
+
+  // pieces ride the next turn, then roll back upright (with a rock) once the board settles
+  const wand = page.getByRole('button', { name: 'Place a piece for me' })
+  await wand.click()
+  if (!(await page.locator('.board .piece-up').count())) await wand.click()
+  await expect(page.locator('.board .piece-up').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Turn the board a quarter' }).click()
+  const turn = () => page.locator('.board .piece-up').first().evaluate((e) => getComputedStyle(e).rotate)
+  await expect.poll(turn, { timeout: 2500, intervals: [50] }).toBe('90deg') // riding the turn
+  await expect.poll(turn, { timeout: 4000, intervals: [50] }).toMatch(/^-\d/) // rocked past upright
+  await expect.poll(turn, { timeout: 4000 }).toMatch(/^(0deg|none)$/) // and settled
+  expect(await page.locator('.board .piece-up').first().evaluate((e) => getComputedStyle(e).transform)).toMatch(/matrix\(-1, 0, 0, -1|matrix\(-1, -?0, -?0, -1/)
 })
 
 test('the Moves page plays a worked example for every move', async ({ page }) => {

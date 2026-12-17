@@ -15,7 +15,7 @@ import { BulbIcon, WandIcon, BroomIcon } from '../components/ToolIcons'
 import { UndoIcon, PencilIcon, ResetIcon, CloseIcon } from '../components/Icons'
 import { PowerDriver, PowerHeader, ComboPill, StageBar, GhostBar, Burst, TimeSlam, Breathe, powerStyle, stageClass } from '../power/PowerHud'
 import { powerPhase } from '../power/state'
-import { spin, swapPulse, resetSpin } from '../power/spin'
+import { spin, swapPulse, resetSpin, upright, rideTracker } from '../power/spin'
 import { lessonFor, moveInfo } from '../engine/teach'
 import { lesson, frameIx, openLesson, closeLesson, countHint, useAutoplay, asSeen } from '../state/teach'
 import { StepDots } from '../components/StepDots'
@@ -93,6 +93,8 @@ export function GameScreen() {
 
   const isPower = g.mode === 'power'
   const sp = spin.value
+  const rideOf = useRef(rideTracker()).current
+  const up = upright(sp, rideOf(sp), !!sp.pulse && Date.now() - sp.pulse.t < 2500)
   const phase = isPower ? powerPhase.value : 'playing'
 
   return (
@@ -142,7 +144,7 @@ export function GameScreen() {
 
       <div class="board-wrap">
         {isPower ? (
-          <div class="spin-outer" style={{ transform: `rotate(${sp.deg}deg) scaleX(${sp.mirror ? -1 : 1})` }}>
+          <div class={`spin-outer${up.rolling ? ' rolling' : ''}`} style={{ transform: `rotate(${sp.deg}deg) scaleX(${sp.mirror ? -1 : 1})`, ...up.style }}>
             <div
               key={sp.pulse?.t ?? 0}
               class={`spin-inner${sp.pulse ? ` pulse-${sp.pulse.kind}` : ''}`}
@@ -154,7 +156,7 @@ export function GameScreen() {
             </div>
           </div>
         ) : (
-          <div class="spin-outer" style={{ transform: `rotate(${sp.deg}deg)` }}>
+          <div class={`spin-outer${up.rolling ? ' rolling' : ''}`} style={{ transform: `rotate(${sp.deg}deg)`, ...up.style }}>
             <div key={sp.pulse?.t ?? 0} class={`spin-inner${sp.pulse ? ` pulse-${sp.pulse.kind}` : ''}`}>
               <Board />
             </div>
