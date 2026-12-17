@@ -262,17 +262,44 @@ export function HomeScreen() {
               {shareMsg}
             </p>
           )}
+          {/* finished ones fold into one small row, so the ones still to play stay up top */}
+          {dailiesWaiting < lineup.length && (
+            <div class="dailies-done">
+              {lineup.map((plan) => {
+                const done = dailyResult(plan.slot, today)
+                if (!done) return null
+                const info = KIND_INFO[plan.kind]
+                return (
+                  <span
+                    key={plan.slot}
+                    class={`done-chip daily-${plan.kind}${done.timeMs >= 3_600_000 ? ' long' : ''}`}
+                    role="img"
+                    aria-label={`${info.title} solved in ${formatTime(done.timeMs)}`}
+                  >
+                    <span class="dc-icon" aria-hidden="true">{info.icon}</span>
+                    <span class="dc-text">
+                      <span class="dc-name">{info.title}</span>
+                      <b>
+                        {formatTime(done.timeMs)} <Tick />
+                      </b>
+                    </span>
+                  </span>
+                )
+              })}
+            </div>
+          )}
           {lineup.map((plan) => {
             const info = KIND_INFO[plan.kind]
             const done = dailyResult(plan.slot, today)
+            if (done) return null
             // an unfinished daily: its own card carries on with it, the others wait
             const mine = !!g && !g.done && g.mode === 'daily' && slotOf(g) === plan.slot
             const blocked = !!g && !g.done && g.mode !== 'power' && !mine
             return (
               <button
                 key={plan.slot}
-                class={`card daily-card daily-${plan.kind}${done ? ' done' : ''}`}
-                disabled={loading.value || !!done || blocked}
+                class={`card daily-card daily-${plan.kind}`}
+                disabled={loading.value || blocked}
                 onClick={() => (mine ? continueGame() : void startDaily(plan.slot))}
               >
                 <span class="daily-star" aria-hidden="true">{info.icon}</span>
@@ -282,11 +309,7 @@ export function HomeScreen() {
                     {plan.slot === 'special' && <span class="daily-tag">Today's wildcard</span>}
                   </b>
                   <span class="muted">
-                    {done ? (
-                      <>
-                        Solved in {formatTime(done.timeMs)} <Tick />
-                      </>
-                    ) : mine ? (
+                    {mine ? (
                       'Tap to carry on'
                     ) : blocked ? (
                       'Finish your puzzle first'

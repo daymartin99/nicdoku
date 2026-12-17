@@ -58,6 +58,12 @@
 :root[data-dim] .daily-giant .daily-star { background: var(--tint-blue); }
 :root[data-dim] .daily-mini .daily-star { background: var(--tint-bad); }
 :root[data-dim] .daily-stripes .daily-star { background: var(--line); }
+:root[data-dim] .done-chip .dc-icon { background: var(--tint-gold); }
+:root[data-dim] .done-chip.daily-calm .dc-icon { background: var(--tint-good); }
+:root[data-dim] .done-chip.daily-wild .dc-icon { background: var(--tint-violet); }
+:root[data-dim] .done-chip.daily-giant .dc-icon { background: var(--tint-blue); }
+:root[data-dim] .done-chip.daily-mini .dc-icon { background: var(--tint-bad); }
+:root[data-dim] .done-chip.daily-stripes .dc-icon { background: var(--line); }
 :root[data-dim] .daily-tag,
 :root[data-dim] .tt-today,
 :root[data-dim] .badge.gold,

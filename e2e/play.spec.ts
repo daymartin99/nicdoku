@@ -224,7 +224,10 @@ test('three dailies: solving one leaves the other two, and an open one carries o
   await page.locator('.win-btn.ready').click()
   await expect(page.getByText('2 to play')).toBeVisible()
   await expect(page.locator('.dailies-share')).toBeVisible()
-  await expect(page.getByRole('button', { name: /^Calm.*Solved in/ })).toBeDisabled()
+  // a finished daily folds into a small chip; only the ones to play keep a card
+  await expect(page.getByRole('img', { name: /^Calm solved in \d+:\d\d$/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Calm/ })).toHaveCount(0)
+  await expect(page.locator('.daily-card')).toHaveCount(2)
   await expect(page.getByRole('button', { name: /^Wild/ })).toBeEnabled()
 })
 
