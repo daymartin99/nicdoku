@@ -7,7 +7,11 @@ const photoCache = new Map<string, string>()
 export function Piece({ art, size = '100%' }: { art: PieceArt; size?: string | number }) {
   const style = { width: size, height: size }
   if (art.kind === 'svg') {
-    return <span class="piece" style={style} dangerouslySetInnerHTML={{ __html: art.svg }} />
+    return (
+      <span class="piece" style={style}>
+        <span class="piece-up" dangerouslySetInnerHTML={{ __html: art.svg }} />
+      </span>
+    )
   }
   if (art.kind === 'emoji') {
     return (
@@ -34,7 +38,7 @@ function PhotoPiece({ id, style }: { id: string; style: Record<string, string | 
   }, [id])
   return (
     <span class="piece piece-photo" style={style}>
-      {src && <img src={src} alt="" draggable={false} />}
+      <span class="piece-up">{src && <img src={src} alt="" draggable={false} />}</span>
     </span>
   )
 }
