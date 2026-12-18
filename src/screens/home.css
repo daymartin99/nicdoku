@@ -106,7 +106,7 @@
   .theme-card.big-day .theme-art { animation: none; }
   .home-confetti { display: none; }
 }
-.daily-card:disabled:not(.done) { opacity: 0.6; }
+.daily-card:disabled { opacity: 0.6; }
 
 /* rows as a grid so times line up whichever badges a row has */
 .done-list .done-row { display: grid; grid-template-columns: 44px 72px 44px 1fr; gap: 8px; align-items: center; }
@@ -147,3 +147,23 @@
 
 /* one icon size down the Home list, so every card's text lines up */
 .home .ch-icon, .home .power-bolt { width: 46px; height: 46px; font-size: 24px; }
+
+/* finished dailies: one row of small chips instead of full cards (three fit on an SE) */
+.dailies-done { display: flex; gap: 8px; }
+.done-chip {
+  flex: 1 1 0; min-width: 0; max-width: calc((100% - 16px) / 3);
+  display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 6px 8px 6px 6px;
+  border-radius: 18px; background: var(--card); box-shadow: var(--shadow); color: var(--ink);
+}
+.dc-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.dc-name { font-size: 13px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.done-chip .dc-icon { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 17px; background: #fff3d6; }
+.done-chip.daily-calm .dc-icon { background: #e3f3e6; }
+.done-chip.daily-wild .dc-icon { background: #f1e3fb; }
+.done-chip.daily-giant .dc-icon { background: #e3ecfb; }
+.done-chip.daily-mini .dc-icon { background: #fde7ef; }
+.done-chip.daily-stripes .dc-icon { background: #eeeeee; }
+.done-chip b { font-size: 16px; font-variant-numeric: tabular-nums; color: var(--ink-strong); white-space: nowrap; }
+.done-chip .tick { width: 13px; height: 13px; vertical-align: -1px; }
+/* an hour-plus time ("1:02:05") fills an SE-width chip by itself: the row already says solved */
+@media (max-width: 359px) { .done-chip.long .tick { display: none; } .done-chip.long b { font-size: 14px; } }

@@ -170,7 +170,6 @@
 .cooldown-card .big-num { font-size: 44px; font-variant-numeric: tabular-nums; }
 .daily-card { display: flex; align-items: center; gap: 14px; text-align: left; width: 100%; font: inherit; color: inherit; }
 .daily-card:active { transform: scale(0.98); }
-.daily-card.done { opacity: 0.85; }
 .daily-star { width: 52px; height: 52px; border-radius: 16px; background: #fff3d6; color: var(--gold); display: grid; place-items: center; font-size: 30px; flex: none; }
 .daily-text { display: flex; flex-direction: column; gap: 2px; }
 .daily-text b { font-size: 20px; color: var(--ink-strong); }
